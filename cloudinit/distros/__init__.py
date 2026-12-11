@@ -1008,8 +1008,9 @@ class Distro(persistence.CloudInitPickleMixin, metaclass=abc.ABCMeta):
             cloud_keys = kwargs.get("cloud_public_ssh_keys", [])
             if not cloud_keys:
                 LOG.warning(
-                    "Unable to disable SSH logins for %s given"
-                    " ssh_redirect_user: %s. No cloud public-keys present.",
+                    "Unable to disable SSH logins for %s."
+                    " ssh_redirect_user was set to redirect logins to"
+                    " %s, but no cloud public-keys are present.",
                     name,
                     kwargs["ssh_redirect_user"],
                 )
@@ -1061,9 +1062,11 @@ class Distro(persistence.CloudInitPickleMixin, metaclass=abc.ABCMeta):
             util.logexc(LOG, "Failed to enable password for user %s", name)
             raise e
         if err:
-            # if "passwd" or "usermod" are unable to unlock an account with
-            # an empty password then they display a message on stdout. In
-            # that case then instead set a blank password.
+            LOG.debug(
+                "Unlocking password for %s wrote to stderr: %s", name, err
+            )
+        if err and self._shadow_file_has_empty_user_password(name):
+            # Unlocking an empty locked password can require clearing it.
             passwd_set_tools = (
                 ["passwd", "-d", name],
                 ["usermod", "--password", "''", name],
