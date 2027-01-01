@@ -11,9 +11,9 @@ pytest
 pytest-cov
 pytest-mock
 pytest-xdist
-setuptools
 jsonschema
 responses
+packaging
 passlib
 pyfakefs
 
