@@ -1102,7 +1102,7 @@ def convert_ec2_metadata_network_config(
         dev_config = {
             "dhcp4": True,
             "dhcp6": False,
-            "match": {"match": nic_name},
+            "match": {"name": nic_name},
             "set-name": nic_name,
         }
         nic_metadata = macs_metadata.get(mac)
