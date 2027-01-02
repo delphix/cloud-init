@@ -1752,6 +1752,35 @@ class TestConvertEc2MetadataNetworkConfig:
             network_metadata_both, distro, macs_to_nics
         )
 
+    def test_convert_ec2_metadata_network_config_primary_nic_only(self):
+        """Without full_network_config, only fallback_nic is configured."""
+        # fallback_nic sits between two NICs, so neither picking the first
+        # entry nor running off the end of the loop lands on it.
+        macs_to_nics = {
+            "DE:AD:BE:EF:FF:FE": "eth10",
+            self.MAC1: "eth9",
+            "DE:AD:BE:EF:FF:FF": "eth11",
+        }
+        expected = {
+            "version": 2,
+            "ethernets": {
+                "eth9": {
+                    "match": {"name": "eth9"},
+                    "set-name": "eth9",
+                    "dhcp4": True,
+                    "dhcp6": False,
+                }
+            },
+        }
+        distro = mock.Mock()
+        assert expected == ec2.convert_ec2_metadata_network_config(
+            self.get_network_metadata(),
+            distro,
+            macs_to_nics,
+            fallback_nic="eth9",
+            full_network_config=False,
+        )
+
     def test_convert_ec2_metadata_gets_macs_from_get_interfaces_by_mac(self):
         """Convert Ec2 Metadata calls get_interfaces_by_mac by default."""
         expected = {
