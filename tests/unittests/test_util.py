@@ -2486,7 +2486,7 @@ class TestReadOptionalSeed:
                 {
                     "meta-data": {"md": "val"},
                     "user-data": b"ud",
-                    "network-config": None,
+                    "network-config": {"net": "cfg"},
                     "vendor-data": None,
                 },
                 True,
@@ -2541,7 +2541,7 @@ class TestReadSeeded:
         assert found_md == {"key1": "val1"}
         assert found_ud == ud
         assert found_vd == vd
-        assert found_network is None
+        assert found_network == {"test": "true"}
 
     @pytest.mark.parametrize(
         "base, feature_flag, req_urls",
@@ -2550,6 +2550,7 @@ class TestReadSeeded:
                 "http://10.0.0.1/%s?qs=1",
                 True,
                 [
+                    "http://10.0.0.1/network-config?qs=1",
                     "http://10.0.0.1/meta-data?qs=1",
                     "http://10.0.0.1/user-data?qs=1",
                     "http://10.0.0.1/vendor-data?qs=1",
@@ -2560,6 +2561,7 @@ class TestReadSeeded:
                 "https://10.0.0.1:8008/",
                 True,
                 [
+                    "https://10.0.0.1:8008/network-config",
                     "https://10.0.0.1:8008/meta-data",
                     "https://10.0.0.1:8008/user-data",
                     "https://10.0.0.1:8008/vendor-data",
@@ -2570,6 +2572,7 @@ class TestReadSeeded:
                 "https://10.0.0.1:8008",
                 True,
                 [
+                    "https://10.0.0.1:8008/network-config",
                     "https://10.0.0.1:8008/meta-data",
                     "https://10.0.0.1:8008/user-data",
                     "https://10.0.0.1:8008/vendor-data",
@@ -2580,6 +2583,7 @@ class TestReadSeeded:
                 "https://10.0.0.1:8008",
                 False,
                 [
+                    "https://10.0.0.1:8008network-config",
                     "https://10.0.0.1:8008meta-data",
                     "https://10.0.0.1:8008user-data",
                     "https://10.0.0.1:8008vendor-data",
@@ -2590,6 +2594,7 @@ class TestReadSeeded:
                 "https://10.0.0.1:8008?qs=",
                 True,
                 [
+                    "https://10.0.0.1:8008?qs=network-config",
                     "https://10.0.0.1:8008?qs=meta-data",
                     "https://10.0.0.1:8008?qs=user-data",
                     "https://10.0.0.1:8008?qs=vendor-data",
@@ -2628,7 +2633,7 @@ class TestReadSeeded:
         # user-data, vendor-data read raw. It could be scripts or other format
         assert found_ud == "/user-data: 1"
         assert found_vd == "/vendor-data: 1"
-        assert found_network is None
+        assert found_network == {"/network-config": 1}
         assert [
             mock.call(req_url, timeout=5, retries=10) for req_url in req_urls
         ] == m_read.call_args_list
@@ -2653,7 +2658,7 @@ class TestReadSeededWithoutVendorData:
         assert found_md == {"key1": "val1"}
         assert found_ud == ud
         assert found_vd == vd
-        assert found_network is None
+        assert found_network == {"test": "true"}
 
 
 class TestEncode:

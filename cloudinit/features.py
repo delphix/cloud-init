@@ -87,7 +87,7 @@ On Debian and Ubuntu systems, cc_apt_configure will write a deb822 compatible
 to write /etc/apt/sources.list directly.
 """
 
-MANUAL_NETWORK_WAIT = False
+MANUAL_NETWORK_WAIT = True
 """
 On Ubuntu systems, cloud-init-network.service will start immediately after
 cloud-init-local.service and manually wait for network online when necessary.
@@ -98,7 +98,7 @@ Note that in addition to this flag, downstream patches are also likely needed
 to modify the systemd unit files.
 """
 
-STRIP_INVALID_MTU = True
+STRIP_INVALID_MTU = False
 """
 If ``STRIP_INVALID_MTU`` is True, then cloud-init will strip invalid MTU
 values from rendered v2 netplan configuration. Cloud-init allowed these values
@@ -108,7 +108,7 @@ previously generated network configurations.
 (This flag can be removed when Noble is no longer supported.)
 """
 
-DEPRECATION_INFO_BOUNDARY = "24.1"
+DEPRECATION_INFO_BOUNDARY = "devel"
 """
 DEPRECATION_INFO_BOUNDARY is used by distros to configure at which upstream
 version to start logging deprecations at a level higher than INFO.
